@@ -51,6 +51,7 @@ It calls the `verify-deploy-role` workflow of [aws-foundation-actions](https://g
 The job's summary has a table of what was tried and what AWS answered, and so does the job's log.
 
 - It needs one Actions secret, `DEPLOY_ROLE`: the role's ARN. Without it no sign-in is tried, nothing reaches AWS, and the run fails.
+- The AWS foundation must publish the application's Cloud Map namespace, at `/foundation/applications/trainer-booking/namespace/arn`. Without it the checks stop before trying anything.
 - The check puts one rule on the load balancer that the account's applications share, for a few seconds, at priority 49000. If another application has that priority, start the run with another as `rule-priority`.
 - It makes and deletes the application's ECS cluster, so run it before the first deployment, and never beside one. A real deployment has to hold the same concurrency group, `foundation-trainer-booking-staging`.
 
@@ -58,5 +59,7 @@ What a green run doesn't show:
 
 - **That the role can use its Cloud Map namespace.** The run reads the namespace and no more. Whether the role can create a service with ECS Service Connect in it isn't tried.
 - **That AWS refused a run from another branch.** The sign-in step fails the same way for a refusal as for any other reason. Read that step's log before taking a green run with `expect-sign-in: refused` as proof that the branch is kept out.
+
+A trial that AWS allows and that the role then can't remove fails the run and names what it left. A role wrongly allowed to make a Cloud Map namespace may not be allowed to delete one, so before another run an administrator deletes any namespace named `trainer-booking-try-` or `unowned-try-` and four characters: each run would leave another, up to the account's quota.
 
 A run that gets as far as registering a task definition leaves it behind, retired and named `trainer-booking-try-` and four characters: the role may retire a task definition and may not delete one. A run that is kept out, or has no `DEPLOY_ROLE`, makes nothing and leaves nothing.
