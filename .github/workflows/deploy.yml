@@ -4,7 +4,8 @@
 # It makes one of each thing in the account and removes it again.
 #
 # The role trusts a workflow named Deploy on main, so this file keeps that
-# name. Started from another branch, pass expect-sign-in: refused.
+# name. Started from another branch, pass expect-sign-in: refused. A green
+# run doesn't show everything: docs/deployment.md says what it leaves out.
 name: Deploy
 
 on:
@@ -15,6 +16,10 @@ on:
         type: choice
         options: [allowed, refused]
         default: allowed
+      rule-priority:
+        description: A priority that no rule of the shared load balancer's listener has. 49000 if empty.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -25,11 +30,12 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: Sunit-Kulkarni/aws-foundation-actions/.github/workflows/verify-deploy-role.yml@61a17ab904bf3e22e2ddebb0718ff10e5ded024d # v0.1.1
+    uses: Sunit-Kulkarni/aws-foundation-actions/.github/workflows/verify-deploy-role.yml@531c28f5bc50705c55919ce8a085969732f1467b # v0.2.0
     with:
       application: trainer-booking
       environment: staging
       region: us-east-2
       expect-sign-in: ${{ inputs.expect-sign-in }}
+      rule-priority: ${{ inputs.rule-priority }}
     secrets:
       deploy-role: ${{ secrets.DEPLOY_ROLE }}
