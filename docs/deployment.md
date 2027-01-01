@@ -45,8 +45,8 @@ It calls the `verify-deploy-role` workflow of [aws-foundation-actions](https://g
 | Step | Passes when |
 | --- | --- |
 | Sign-in | A run from `main` is let in as the role. A run from another branch is kept out: start that one with `expect-sign-in: refused` |
-| Its own things | AWS allows one of each thing the application needs, made and removed again |
-| Another's things | AWS refuses the same things under another application's name, each creation tried by itself |
+| Its own things | AWS allows one of each thing the application needs, made and removed again. It also reads the Cloud Map namespace that the AWS foundation made for the application, and is refused a namespace of its own making, with a tag or without |
+| Another's things | AWS refuses the same things under another application's name, each creation tried by itself, and a namespace without a tag |
 
 The job's summary has a table of what was tried and what AWS answered, and so does the job's log.
 
@@ -56,7 +56,7 @@ The job's summary has a table of what was tried and what AWS answered, and so do
 
 What a green run doesn't show:
 
-- **That the role can make a Cloud Map namespace.** Whether AWS allows or refuses it, that row of the table only reports the answer and doesn't fail the run: it is there to learn whether a permission the role isn't given is needed. Read the row. A trial that goes wrong in another way, such as a namespace that couldn't be removed, fails the run like any other row.
+- **That the role can use its Cloud Map namespace.** The run reads the namespace and no more. Whether the role can create a service with ECS Service Connect in it isn't tried.
 - **That AWS refused a run from another branch.** The sign-in step fails the same way for a refusal as for any other reason. Read that step's log before taking a green run with `expect-sign-in: refused` as proof that the branch is kept out.
 
 A run that gets as far as registering a task definition leaves it behind, retired and named `trainer-booking-try-` and four characters: the role may retire a task definition and may not delete one. A run that is kept out, or has no `DEPLOY_ROLE`, makes nothing and leaves nothing.
