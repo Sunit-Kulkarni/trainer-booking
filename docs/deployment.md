@@ -56,7 +56,7 @@ The job's summary has a table of what was tried and what AWS answered.
 
 What a green run doesn't show:
 
-- **That the role can make a Cloud Map namespace.** That row of the table only reports what AWS answered and never fails the run: it is there to learn whether a permission the role isn't given is needed. Read the row.
+- **That the role can make a Cloud Map namespace.** Whether AWS allows or refuses it, that row of the table only reports the answer and doesn't fail the run: it is there to learn whether a permission the role isn't given is needed. Read the row. A trial that goes wrong in another way, such as a namespace that couldn't be removed, fails the run like any other row.
 - **That AWS refused a run from another branch.** The sign-in step fails the same way for a refusal as for any other reason. Read that step's log before taking a green run with `expect-sign-in: refused` as proof that the branch is kept out.
 
-Each run leaves one task definition behind, retired and named `trainer-booking-try-` and four characters: the role may retire a task definition and may not delete one.
+A run that gets as far as registering a task definition leaves it behind, retired and named `trainer-booking-try-` and four characters: the role may retire a task definition and may not delete one. A run that is kept out, or has no `DEPLOY_ROLE`, makes nothing and leaves nothing.
