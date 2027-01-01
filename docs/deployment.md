@@ -35,3 +35,21 @@ scripts/self-host.sh down     # stop and delete the database
 - Calls from `edge` to `appointments` are signed with `ENCORE_SERVICE_AUTH_KEY`; `appointments` refuses unsigned calls.
 - The images don't run migrations. Apply `build-meta/migrations/appointments/` with [golang-migrate](https://github.com/golang-migrate/migrate) before starting a new image; the `migrate` service does this.
 - `GET /__encore/healthz` returns 200 once a container is ready.
+
+## The AWS deploy role
+
+Deploying to AWS isn't set up yet. What exists is the check of the role a deployment would use: [`deploy.yml`](../.github/workflows/deploy.yml), a workflow named `Deploy` that is started by hand.
+
+It calls the `verify-deploy-role` workflow of [aws-foundation-actions](https://github.com/Sunit-Kulkarni/aws-foundation-actions/blob/main/docs/verify-deploy-role.md), pinned by commit. That signs in to AWS with GitHub's token for this run, with no stored key, and then:
+
+| Step | Passes when |
+| --- | --- |
+| Sign-in | A run from `main` is let in as the role. A run from another branch is kept out: start that one with `expect-sign-in: refused` |
+| Its own things | AWS allows one of each thing the application needs, made and removed again |
+| Another's things | AWS refuses the same things under another application's name |
+
+The job's summary has a table of what was tried and what AWS answered.
+
+- It needs one Actions secret, `DEPLOY_ROLE`: the role's ARN. Without it nothing reaches AWS.
+- It makes and deletes the application's ECS cluster, so run it before the first deployment, and never beside one. A real deployment has to hold the same concurrency group, `foundation-trainer-booking-staging`.
+

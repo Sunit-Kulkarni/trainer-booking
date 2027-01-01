@@ -4,6 +4,10 @@ Notable changes, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ## [Unreleased]
 
+### Added
+
+- `Deploy` workflow, started by hand, that checks the AWS role this repository deploys with. It deploys nothing yet.
+
 ## [2.0.0] - 2026-12-19
 
 The service moves from Encore v1 to the Encore v2 SDK. See [Architecture](docs/architecture.md#what-changed-from-v1).

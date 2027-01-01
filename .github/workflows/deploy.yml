@@ -1,0 +1,35 @@
+# Checks the role this repository deploys to AWS with, before anything is
+# deployed: that a run from main is let in, that the role is allowed this
+# application's own things, and that it is refused another application's.
+# It makes one of each thing in the account and removes it again.
+#
+# The role trusts a workflow named Deploy on main, so this file keeps that
+# name. Started from another branch, pass expect-sign-in: refused.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      expect-sign-in:
+        description: Whether AWS is expected to let this run in
+        type: choice
+        options: [allowed, refused]
+        default: allowed
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the deploy role
+    permissions:
+      contents: read
+      id-token: write
+    uses: Sunit-Kulkarni/aws-foundation-actions/.github/workflows/verify-deploy-role.yml@61a17ab904bf3e22e2ddebb0718ff10e5ded024d # v0.1.1
+    with:
+      application: trainer-booking
+      environment: staging
+      region: us-east-2
+      expect-sign-in: ${{ inputs.expect-sign-in }}
+    secrets:
+      deploy-role: ${{ secrets.DEPLOY_ROLE }}
