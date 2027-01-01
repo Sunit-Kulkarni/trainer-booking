@@ -48,7 +48,7 @@ It calls the `verify-deploy-role` workflow of [aws-foundation-actions](https://g
 | Its own things | AWS allows one of each thing the application needs, made and removed again |
 | Another's things | AWS refuses the same things under another application's name, each creation tried by itself |
 
-The job's summary has a table of what was tried and what AWS answered.
+The job's summary has a table of what was tried and what AWS answered, and so does the job's log.
 
 - It needs one Actions secret, `DEPLOY_ROLE`: the role's ARN. Without it no sign-in is tried, nothing reaches AWS, and the run fails.
 - The check puts one rule on the load balancer that the account's applications share, for a few seconds, at priority 49000. If another application has that priority, start the run with another as `rule-priority`.
