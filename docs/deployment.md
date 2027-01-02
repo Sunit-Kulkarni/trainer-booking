@@ -45,7 +45,7 @@ It calls the `verify-deploy-role` workflow of [aws-foundation-actions](https://g
 | Step | Passes when |
 | --- | --- |
 | Sign-in | A run from `main` is let in as the role. A run from another branch is kept out: start that one with `expect-sign-in: refused` |
-| Its own things | AWS allows one of each thing the application needs, made and removed again. It also reads the Cloud Map namespace that the AWS foundation made for the application, and is refused a namespace of its own making, with a tag or without |
+| Its own things | AWS allows one of each thing the application needs, made and removed again. It also reads the Cloud Map namespace that the AWS foundation made for the application, and is refused a namespace of its own making, with a tag or without. It makes a service with no tasks, once in that namespace with ECS Service Connect and once without |
 | Another's things | AWS refuses the same things under another application's name, each creation tried by itself, and a namespace without a tag |
 
 The job's summary has a table of what was tried and what AWS answered, and so does the job's log.
@@ -53,13 +53,16 @@ The job's summary has a table of what was tried and what AWS answered, and so do
 - It needs one Actions secret, `DEPLOY_ROLE`: the role's ARN. Without it no sign-in is tried, nothing reaches AWS, and the run fails.
 - The AWS foundation must publish the application's Cloud Map namespace, at `/foundation/applications/trainer-booking/namespace/arn`. Without it the checks stop before trying anything.
 - The check puts one rule on the load balancer that the account's applications share, for a few seconds, at priority 49000. If another application has that priority, start the run with another as `rule-priority`.
-- It makes and deletes the application's ECS cluster, so run it before the first deployment, and never beside one. A real deployment has to hold the same concurrency group, `foundation-trainer-booking-staging`.
+- It makes and deletes the application's ECS cluster, three times in a run, so run it before the first deployment, and never beside one. A real deployment has to hold the same concurrency group, `foundation-trainer-booking-staging`.
 
 What a green run doesn't show:
 
-- **That the role can use its Cloud Map namespace.** The run reads the namespace and no more. Whether the role can create a service with ECS Service Connect in it isn't tried.
+- **That a task can use Service Connect.** The service the run makes in the namespace has no tasks, so nothing starts: no image is pulled and no call goes from one service to another.
+- **What Service Connect put in the namespace.** The row says how many services Cloud Map counted there while the service existed. A count of 0 doesn't fail the run. Read the row.
 - **That AWS refused a run from another branch.** The sign-in step fails the same way for a refusal as for any other reason. Read that step's log before taking a green run with `expect-sign-in: refused` as proof that the branch is kept out.
 
 A trial that AWS allows and that the role then can't remove fails the run and names what it left. A role wrongly allowed to make a Cloud Map namespace may not be allowed to delete one, and each run would leave another, up to the account's quota. So before another run an administrator deletes each namespace that the failed run named, and only those: each is named `trainer-booking-try-` or `unowned-try-` and four characters, and its description says it is a trial and safe to delete. Check both for each, and that no run of the check is going, since another application could have a name of that shape.
 
-A run that gets as far as registering a task definition leaves it behind, retired and named `trainer-booking-try-` and four characters: the role may retire a task definition and may not delete one. A run that is kept out, or has no `DEPLOY_ROLE`, makes nothing and leaves nothing.
+ECS may leave a service in the Cloud Map namespace after the run's service is deleted: AWS doesn't say, and the role can't delete there. After a run, an administrator checks that the namespace `trainer-booking` holds no service named `trainer-booking-try-` and four characters, and deletes one that is left.
+
+A run that gets as far as registering a task definition leaves it behind, retired and named `trainer-booking-try-` and four characters, and a full run registers three: the role may retire a task definition and may not delete one. A run that is kept out, or has no `DEPLOY_ROLE`, makes nothing and leaves nothing.
