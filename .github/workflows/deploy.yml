@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: Sunit-Kulkarni/aws-foundation-actions/.github/workflows/verify-deploy-role.yml@5b39e56f71dfdc8c184e4f2caec45acc8ce102e3 # v0.4.0
+    uses: Sunit-Kulkarni/aws-foundation-actions/.github/workflows/verify-deploy-role.yml@b4c1a86d1947fb6ac1f3534cbb9fb5003ab19935 # v0.4.1
     with:
       application: trainer-booking
       environment: staging
